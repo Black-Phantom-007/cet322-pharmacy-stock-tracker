@@ -1,0 +1,1 @@
+{"dependencies":{"ejs":"^3.1.10","express":"^4.19.2","pg":"^8.12.0"},"description":"CET322 Track C Healthcare — Pharmacy Stock Tracker (Node.js + PostgreSQL)","main":"server.js","name":"pharmacy-stock-tracker","scripts":{"start":"node server.js"},"version":"1.0.0"}
