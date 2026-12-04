@@ -4,10 +4,12 @@ Start in Week 10 for Stages 1–2; do not leave all measurements to Week 12. Use
 
 | Measure | VM | Containers | Kubernetes | Hybrid |
 |---|---|---|---|---|
-| Time to start the service | | | | |
-| Disk space used | | | | |
-| Memory used when idle | | | | |
-| Behaviour when the application is stopped | | | | |
+| Time to start the service | | 5.941s (`time docker compose -f stage2-containers/docker-compose.yml up -d` after `down`; `/health` returned `OK`) | | |
+| Disk space used | | App image 255MB; PostgreSQL image 420MB; `stage2-containers_pgdata` volume 48.52MB | | |
+| Memory used when idle | | App 28.37MiB; database 19.03MiB (`docker stats --no-stream`) | | |
+| Behaviour when the application is stopped | | `curl http://localhost:3000/health` failed to connect to port 3000 while the app container was stopped; after `start app`, `/health` returned `OK` | | |
 | Effort to run four copies of the application | | | | |
 
 Methods: start time — stopwatch from stopped state until the stock page loads, twice, averaged. Disk — VM disk files / `df -h`; `docker system df` and image sizes; minikube disk. Idle memory — after 2 idle minutes: `free -h`, `docker stats`, `kubectl top pods`. Stopped behaviour — stop the app and record exactly what happens and any recovery time. Four copies — actually do it; count steps, commands, and time.
+
+Stage 2 evidence screenshots: `report/screenshots/stage2-containers.png`, `report/screenshots/stage2-persistence.png`, `report/screenshots/stage2-measurements-1.png`, `report/screenshots/stage2-measurements-2.png`, and `report/screenshots/stage2-health.png`.
