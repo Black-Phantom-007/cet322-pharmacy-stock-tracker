@@ -27,7 +27,13 @@ spec:
           volumeMounts:
             - name: pgdata
               mountPath: /var/lib/postgresql/data
+            - name: db-init-script
+              mountPath: /docker-entrypoint-initdb.d/init.sql
+              subPath: init.sql
       volumes:
         - name: pgdata
           persistentVolumeClaim:
             claimName: db-pvc
+        - name: db-init-script
+          configMap:
+            name: db-init
