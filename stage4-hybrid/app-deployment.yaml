@@ -23,7 +23,7 @@ spec:
             - name: PORT
               value: "3000"
             - name: DB_HOST
-              value: "VM_IP_HERE"
+              value: "192.168.1.62"
             - name: DB_PORT
               value: "5432"
             - name: DB_NAME
