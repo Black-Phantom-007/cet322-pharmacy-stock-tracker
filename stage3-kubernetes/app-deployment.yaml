@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pharmacy-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pharmacy-app
+  template:
+    metadata:
+      labels:
+        app: pharmacy-app
+    spec:
+      containers:
+        - name: app
+          image: pharmacy-stock-tracker:stage2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DB_HOST
+              value: "db"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "pharmacy"
+            - name: DB_USER
+              value: "pharmacy_app"
+            - name: DB_PASSWORD
+              value: "change-me"
