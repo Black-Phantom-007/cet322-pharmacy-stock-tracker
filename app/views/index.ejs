@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pharmacy Stock Tracker</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #999; padding: 0.4rem 0.8rem; text-align: left; }
+    .low-stock { background-color: #ffe0e0; font-weight: bold; }
+    .notice { color: #146c2e; }
+    .error { color: #b00020; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <h1>Pharmacy Stock Tracker</h1>
+  <p>Simulated clinic pharmacy — synthetic data only.</p>
+
+  <% if (notice) { %><p class="notice"><%= notice %></p><% } %>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+  <table>
+    <tr>
+      <th>Medicine</th>
+      <th>Quantity</th>
+      <th>Low-stock threshold</th>
+      <th>Status</th>
+      <th>Add stock</th>
+      <th>Dispense</th>
+    </tr>
+    <% items.forEach(function (item) { %>
+      <% var low = item.quantity <= item.low_stock_threshold; %>
+      <tr class="<%= low ? 'low-stock' : '' %>">
+        <td><%= item.name %></td>
+        <td><%= item.quantity %></td>
+        <td><%= item.low_stock_threshold %></td>
+        <td><%= low ? 'LOW STOCK' : 'OK' %></td>
+        <td>
+          <form class="inline" method="post" action="/add-stock">
+            <input type="hidden" name="id" value="<%= item.id %>">
+            <input type="number" name="amount" min="0" step="1" required>
+            <button type="submit">Add</button>
+          </form>
+        </td>
+        <td>
+          <form class="inline" method="post" action="/dispense">
+            <input type="hidden" name="id" value="<%= item.id %>">
+            <button type="submit">Dispense 1</button>
+          </form>
+        </td>
+      </tr>
+    <% }); %>
+  </table>
+
+  <h2>Add a new medicine</h2>
+  <form method="post" action="/add-item">
+    <label>Name <input type="text" name="name" maxlength="120" required></label>
+    <label>Starting quantity <input type="number" name="quantity" min="0" step="1" required></label>
+    <label>Low-stock threshold <input type="number" name="low_stock_threshold" min="0" step="1" required></label>
+    <button type="submit">Add medicine</button>
+  </form>
+</body>
+</html>

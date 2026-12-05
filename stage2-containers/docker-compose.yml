@@ -1,0 +1,40 @@
+# Stage 2 — two containers on one network; data kept in a named volume.
+# Run from the repo root:  docker compose -f stage2-containers/docker-compose.yml up --build
+# Placeholder credentials only — never commit real passwords.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pharmacy
+      POSTGRES_USER: pharmacy_app
+      POSTGRES_PASSWORD: change-me
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmacy_app -d pharmacy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      # Context is the repo root; the Dockerfile copies app/ from there.
+      # (A Dockerfile outside the build context fails on some Docker versions.)
+      context: ..
+      dockerfile: stage2-containers/Dockerfile
+    environment:
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: pharmacy
+      DB_USER: pharmacy_app
+      DB_PASSWORD: change-me
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

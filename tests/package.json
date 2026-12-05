@@ -1,0 +1,1 @@
+{"description":"Pre-check HTTP integration test (PGlite). Not part of the deployed app image.","devDependencies":{"@electric-sql/pglite":"0.6.1","@electric-sql/pglite-socket":"0.3.1"},"name":"pharmacy-stock-tracker-tests","private":true,"scripts":{"test":"node http-integration.test.mjs"},"type":"module","version":"1.0.0"}
