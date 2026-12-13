@@ -2,6 +2,25 @@
 
 This folder keeps deployment evidence separate from the app screenshots in `docs/`.
 
+## Project documentation
+
+- `Pharmacy_Stock_Documentation__SUTech.pdf` — 19-page project documentation
+  dated 13 Dec 2026. It is useful as report/demo evidence: architecture, data
+  model, database walkthrough, Kubernetes explanation, demo checklist, problems
+  solved, and live-run evidence for the hybrid setup (two app Pods serving
+  4,929 medicines from PostgreSQL on the second VM, self-healing, and scaling
+  2 to 4).
+
+Status notes for that PDF:
+
+- The README and stage guides remain the instruction source for running the
+  project. The PDF documents a two-VM live run; keep the final demo layout
+  aligned with the TA-agreed Stage 4 setup.
+- The PDF measurement table is incomplete. Use
+  `measurements/table7-results.md` and fresh Stage 1–4 reruns for final numbers.
+- The PDF is documentation/evidence, not the final technical report. The final
+  report still needs to be prepared within the course limit of up to 8 pages.
+
 ## Current evidence in `screenshots/`
 
 - `stage1-vm.png` — Stage 1 VM evidence from Checkpoint 1.
