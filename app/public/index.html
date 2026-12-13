@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pharmacy Stock</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="11" y="3" width="10" height="26" rx="3"/><rect x="3" y="11" width="26" height="10" rx="3"/>
+        </svg>
+        <div>
+          <strong>Pharmacy Stock</strong>
+          <span>Dispensary dashboard</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Pages">
+        <a href="#overview" data-view="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/></svg>
+          Overview
+        </a>
+        <a href="#inventory" data-view="inventory">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v3H4zm1 5h14v9H5zm4 3v2h6v-2z"/></svg>
+          Inventory
+        </a>
+        <a href="#report" data-view="report">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10h3v10zm5.5 0V4h3v16zM16 20v-7h3v7z"/></svg>
+          Monthly report
+        </a>
+      </nav>
+
+      <div class="side-foot">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+          <span id="theme-label">Dark theme</span>
+        </button>
+        <div class="served" title="The machine, container or Kubernetes Pod that answered, and the database it uses">
+          <span class="dot"></span>
+          <div>
+            <span>Served by <b id="host">…</b></span>
+            <span>Database <b id="db-host">…</b></span>
+            <span id="data-source"></span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div>
+          <h1 id="view-title">Overview</h1>
+          <p id="view-sub" class="muted"></p>
+        </div>
+        <button class="btn primary" id="add-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+          Add medicine
+        </button>
+      </header>
+
+      <!-- Overview -->
+      <section class="view" id="view-overview" aria-labelledby="view-title">
+        <div class="kpis">
+          <article class="kpi">
+            <span class="kpi-label">Stock value</span>
+            <strong class="kpi-value" id="k-value">0</strong>
+            <span class="kpi-note" id="k-units"></span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-label">Sales this month</span>
+            <strong class="kpi-value" id="k-sales">0</strong>
+            <span class="kpi-note" id="k-sold"></span>
+          </article>
+          <article class="kpi alert">
+            <span class="kpi-label">Need reordering</span>
+            <strong class="kpi-value" id="k-low">0</strong>
+            <span class="kpi-note" id="k-out"></span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-label">Medicines</span>
+            <strong class="kpi-value" id="k-meds">0</strong>
+            <span class="kpi-note">different items on the shelves</span>
+          </article>
+        </div>
+
+        <div class="grid-overview">
+          <article class="panel span-2">
+            <div class="panel-head">
+              <h2>Sales, last 30 days</h2>
+              <span class="muted" id="sales30-total"></span>
+            </div>
+            <div class="chart" id="chart-30"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Needs reordering</h2>
+              <a href="#inventory" class="link" data-filter="low">See all</a>
+            </div>
+            <ul class="reorder" id="reorder-list"></ul>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head"><h2>Recent activity</h2></div>
+            <ul class="activity" id="activity-list"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- Inventory -->
+      <section class="view" id="view-inventory" hidden>
+        <div class="panel">
+          <div class="toolbar">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>
+              <input id="search" type="search" placeholder="Search medicines" aria-label="Search medicines">
+            </label>
+            <select id="f-category" aria-label="Category"><option value="">All categories</option></select>
+            <div class="segmented" role="group" aria-label="Stock status">
+              <button type="button" data-status="" class="on">All</button>
+              <button type="button" data-status="low">Low</button>
+              <button type="button" data-status="out">Out</button>
+              <button type="button" data-status="ok">In stock</button>
+            </div>
+            <select id="sort" aria-label="Sort by">
+              <option value="name">Sort by name</option>
+              <option value="level">Lowest stock first</option>
+              <option value="value">Highest stock value</option>
+              <option value="price">Highest price</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="inv">
+              <thead>
+                <tr><th>Medicine</th><th>Stock level</th><th class="num">Price</th><th class="num">Stock value</th><th><span class="sr">Actions</span></th></tr>
+              </thead>
+              <tbody id="inv-rows"></tbody>
+            </table>
+            <p class="empty" id="inv-empty" hidden>No medicines match these filters. Clear the search or pick another status.</p>
+          </div>
+          <div class="pager">
+            <span class="muted" id="pager-text"></span>
+            <div class="pager-btns">
+              <button class="btn small" id="pg-prev" type="button">Previous</button>
+              <button class="btn small" id="pg-next" type="button">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monthly report -->
+      <section class="view" id="view-report" hidden>
+        <div class="report-bar">
+          <div class="month-pick">
+            <button class="icon-btn" id="m-prev" type="button" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg>
+            </button>
+            <select id="m-select" aria-label="Month"></select>
+            <button class="icon-btn" id="m-next" type="button" aria-label="Next month">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7-1.4-1.4 5.6-5.6-5.6-5.6z"/></svg>
+            </button>
+          </div>
+          <div class="report-actions">
+            <button class="btn" id="csv-btn" type="button">Download CSV</button>
+            <button class="btn" id="print-btn" type="button">Print or save as PDF</button>
+          </div>
+        </div>
+
+        <div class="print-title">
+          <h2 id="print-heading">Monthly report</h2>
+          <p class="muted" id="print-meta"></p>
+        </div>
+
+        <div class="kpis">
+          <article class="kpi"><span class="kpi-label">Sales</span><strong class="kpi-value" id="r-sales">0</strong><span class="delta" id="r-sales-delta"></span></article>
+          <article class="kpi"><span class="kpi-label">Units dispensed</span><strong class="kpi-value" id="r-disp">0</strong><span class="delta" id="r-disp-delta"></span></article>
+          <article class="kpi"><span class="kpi-label">Units received</span><strong class="kpi-value" id="r-recv">0</strong><span class="kpi-note" id="r-recv-value"></span></article>
+          <article class="kpi"><span class="kpi-label">Average sales per day</span><strong class="kpi-value" id="r-avg">0</strong><span class="kpi-note" id="r-days"></span></article>
+        </div>
+
+        <div class="grid-report">
+          <article class="panel span-2">
+            <div class="panel-head"><h2>Daily sales</h2><span class="muted" id="r-best-day"></span></div>
+            <div class="chart" id="chart-daily"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Best sellers</h2></div>
+            <ol class="bars" id="top-list"></ol>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Sales by category</h2></div>
+            <div class="stack" id="cat-stack"></div>
+            <ul class="legend" id="cat-legend"></ul>
+          </article>
+          <article class="panel span-2">
+            <div class="panel-head"><h2>Medicines sold or received this month</h2><span class="muted" id="rep-count"></span></div>
+            <div class="table-wrap">
+              <table class="rep">
+                <thead><tr><th>Medicine</th><th>Category</th><th class="num">Dispensed</th><th class="num">Received</th><th class="num">Sales</th><th class="num">In stock now</th></tr></thead>
+                <tbody id="rep-rows"></tbody>
+              </table>
+            </div>
+            <button class="btn small show-all" id="rep-more" type="button" hidden></button>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / edit medicine -->
+  <dialog id="med-dialog" aria-labelledby="med-title">
+    <form method="dialog" id="med-form">
+      <h2 id="med-title">Add medicine</h2>
+      <label>Name<input name="name" required maxlength="200" autocomplete="off"></label>
+      <label>Category<input name="category" list="category-list" maxlength="40" placeholder="e.g. Pain relief"></label>
+      <datalist id="category-list"></datalist>
+      <div class="row-3">
+        <label id="qty-field">Units in stock<input name="quantity" type="number" min="0" step="1" value="0" required></label>
+        <label>Reorder at<input name="min_level" type="number" min="0" step="1" value="10" required></label>
+        <label>Price (EGP)<input name="price" type="number" min="0" step="0.5" value="0" required></label>
+      </div>
+      <p class="form-error" id="med-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" id="med-submit" value="save">Add medicine</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Receive delivery -->
+  <dialog id="recv-dialog" aria-labelledby="recv-title">
+    <form method="dialog" id="recv-form">
+      <h2 id="recv-title">Receive delivery</h2>
+      <p class="muted" id="recv-sub"></p>
+      <label>Units received<input name="units" type="number" min="1" max="10000" step="1" value="20" required></label>
+      <p class="form-error" id="recv-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" value="save">Add to stock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

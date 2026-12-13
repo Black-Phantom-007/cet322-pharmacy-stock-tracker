@@ -1,0 +1,15 @@
+[Unit]
+Description=Pharmacy Stock web app
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/pharmacy
+EnvironmentFile=/etc/pharmacy.env
+Environment=PORT=3000
+ExecStart=/usr/bin/node server.js
+# Restart automatically if the process crashes
+Restart=on-failure
+User=www-data
+
+[Install]
+WantedBy=multi-user.target

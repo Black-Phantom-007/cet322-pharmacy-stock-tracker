@@ -1,0 +1,57 @@
+# Stage 4 (hybrid): the app runs on Kubernetes (Stage 3), uses the image from Stage 2,
+# and connects to the PostgreSQL database on the Stage 1 virtual machine by its IP address.
+#
+# Before applying: replace 192.168.157.10 below with YOUR VM's IP (ip a).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pharmacy-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pharmacy-app
+  template:
+    metadata:
+      labels:
+        app: pharmacy-app
+    spec:
+      containers:
+        - name: pharmacy-app
+          image: pharmacy-app:1.0          # Stage 2 image
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: DB_HOST
+              value: "192.168.157.10"      # <-- IP of the Stage 1 VM (the database)
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pharmacy-vm-db-secret
+                  key: DB_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pharmacy-app
+spec:
+  type: NodePort
+  selector:
+    app: pharmacy-app
+  ports:
+    - port: 80
+      targetPort: 3000
+      nodePort: 30080
